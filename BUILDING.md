@@ -2,14 +2,38 @@
 
 ## Visual C++ 6
 
-Open a Visual C++ 6 command prompt and run from the repository root:
+The checked-in `Win98RDP.dsw` workspace contains Debug and Release configurations
+for a Win32 x86 GUI executable. Both configurations force the sources to compile
+as C, define `WINVER=0x0400`, use ANSI/MBCS rather than Unicode, and link only
+`kernel32.lib`, `user32.lib`, and Winsock 1.1's `wsock32.lib`. Release uses the
+static multithreaded C runtime (`/MT`); Debug uses its debug counterpart (`/MTd`).
+Both set the Windows subsystem version to 4.0.
+
+### Developer Studio GUI
+
+1. Start Visual C++ 6 and choose **File > Open Workspace**.
+2. Open `Win98RDP.dsw` in the repository root.
+3. Choose **Build > Set Active Configuration**.
+4. Select exactly **Win98RDP - Win32 Release** or
+   **Win98RDP - Win32 Debug**, then choose **OK**.
+5. Choose **Build > Rebuild All**.
+
+The Release executable is `bin\Release\win98rdp.exe`; the Debug executable is
+`bin\Debug\win98rdp.exe`.
+
+### VC6 command line
+
+Open the **Visual C++ 6.0 Tools > Visual C++ 6.0 Command Prompt**, change to the
+repository root, and run exactly one of these commands:
 
 ```
-cl /nologo /W4 /O1 /MT /Iinclude src\main.c src\config.c src\command.c /link /subsystem:windows /out:win98rdp.exe wsock32.lib user32.lib
+msdev.com Win98RDP.dsw /MAKE "Win98RDP - Win32 Release" /REBUILD
+msdev.com Win98RDP.dsw /MAKE "Win98RDP - Win32 Debug" /REBUILD
 ```
 
-`/MT` avoids requiring a separately installed Visual C++ runtime DLL. Use an
-original VC6 SDK/library set whose import libraries target Windows 98.
+Use an original VC6 SDK/library set whose headers and import libraries target
+Windows 98. These configurations have not yet been validated with VC6 or on
+Windows 98; Zach must compile them before either validation can be claimed.
 
 ## Open Watcom
 
