@@ -26,7 +26,7 @@ The Release executable is `bin\Release\win98rdp.exe`; the Debug executable is
 Open the **Visual C++ 6.0 Tools > Visual C++ 6.0 Command Prompt**, change to the
 repository root, and run exactly one of these commands:
 
-```
+```bat
 msdev.com Win98RDP.dsw /MAKE "Win98RDP - Win32 Release" /REBUILD
 msdev.com Win98RDP.dsw /MAKE "Win98RDP - Win32 Debug" /REBUILD
 ```
@@ -39,8 +39,9 @@ Windows 98; Zach must compile them before either validation can be claimed.
 
 From an Open Watcom environment configured for Win32:
 
-```
-wcl386 -q -bt=nt -5r -ox -i=include src\main.c src\config.c src\command.c wsock32.lib user32.lib -fe=win98rdp.exe
+```bat
+wcl386 -q -bt=nt -5r -ox -i=include src\main.c src\config.c src\command.c ^
+  wsock32.lib user32.lib -fe=win98rdp.exe
 ```
 
 Select the static C runtime in the installed Watcom version and verify the

@@ -30,3 +30,8 @@ screen dimensions and color depth, clean shutdown, and 20 repeated runs.
 Capture executable hashes, exact tool versions, INI (with secrets removed),
 screenshots, packet/listener observations, and results. Until this gate passes,
 all documentation must say “designed for Windows 98,” never “validated.”
+
+Use the detailed [field-test checklist](field-test-checklist.md) for execution
+and a copy of the [test-results template](test-results-template.md) for evidence.
+The [v0.1.0 release checklist](release-checklist.md) summarizes the mandatory
+release scenarios without replacing this full acceptance matrix.
