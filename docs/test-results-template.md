@@ -32,8 +32,8 @@ sensitive, private-key contents, and credentials before sharing it.
 | --- | --- | --- | --- |
 | VC6/compiler/linker | | | |
 | `win98rdp.exe` | | | |
-| `plink.exe` | | | |
-| `putty.exe` (if used) | | | |
+| Tera Term (`TTERMPRO.EXE`) | | | |
+| TTSSH plug-in | | | |
 | Microsoft RDP (`mstsc.exe`) | | | |
 
 ### Compiler output and import inspection
@@ -54,8 +54,8 @@ ssh_host=<redacted or test hostname>
 ssh_port=
 ssh_username=<redacted>
 key_path=
-putty_session=
-plink_path=
+teraterm_ini=
+ttermpro_path=
 mstsc_path=
 local_port=
 remote_host=
@@ -73,7 +73,7 @@ rdp_file=
 | Verified host-key algorithm/fingerprint | |
 | RDP endpoint description | |
 | Test directory (note spaces) | |
-| Pre-existing unrelated Plink PID/session | |
+| Pre-existing unrelated Tera Term PID/session | |
 
 ## Scenario results
 
@@ -89,7 +89,7 @@ Use one row per attempt and attach exact dialogs/logs by evidence reference.
 | Local-port collision | Safe failure; collision not mistaken for tunnel | | |
 | Normal RDP exit | Launcher exits; owned tunnel cleaned | | |
 | Tunnel loss during RDP | Error; RDP and owned tunnel cleaned | | |
-| Unrelated Plink survival | Separate process survives every scenario | | |
+| Unrelated Tera Term survival | Separate process survives every scenario | | |
 | Repeated runs | 20 runs without leaked owned processes | | |
 
 ## Timing
@@ -102,10 +102,10 @@ State the timing method and resolution. Add rows when a scenario is repeated.
 
 ## Cleanup verification
 
-- Owned Plink absent after exit: <!-- yes/no and evidence -->
+- Owned Tera Term absent after exit: <!-- yes/no and evidence -->
 - Launcher-created listener absent: <!-- yes/no and evidence -->
 - RDP absent when failure requires termination: <!-- yes/no and evidence -->
-- Unrelated Plink still running: <!-- yes/no and evidence -->
+- Unrelated Tera Term still running: <!-- yes/no and evidence -->
 - Generated `.rdp` observed/removed: <!-- details -->
 
 ## Errors and observations

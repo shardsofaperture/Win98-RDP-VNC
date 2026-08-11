@@ -8,3 +8,6 @@ physical VAIO described in `docs/test-plan.md`.
 The first release is deliberately limited to process orchestration. Do not add
 virtual channels, clipboard or file transfer features, installers, services, or
 a replacement RDP client.
+
+Tera Term with TTSSH is the sole SSH backend for v0.1. Keep its forward explicit;
+do not add another SSH backend or place credentials on a command line or in INI.

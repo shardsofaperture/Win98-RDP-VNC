@@ -46,6 +46,22 @@ static int port_ready(unsigned short port)
     return result == 0;
 }
 
+static int port_available(unsigned short port)
+{
+    SOCKET socket_handle;
+    struct sockaddr_in address;
+    int result;
+    socket_handle = socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (socket_handle == INVALID_SOCKET) return 0;
+    memset(&address, 0, sizeof(address));
+    address.sin_family = AF_INET;
+    address.sin_port = htons(port);
+    address.sin_addr.s_addr = inet_addr("127.0.0.1");
+    result = bind(socket_handle, (struct sockaddr *)&address, sizeof(address));
+    closesocket(socket_handle);
+    return result == 0;
+}
+
 static int write_rdp(const char *path, const Win98RdpConfig *c)
 {
     FILE *file = fopen(path, "w");
@@ -72,34 +88,36 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
 {
     Win98RdpConfig config;
     char ini[W98_PATH_MAX], generated[W98_PATH_MAX], error[W98_ERROR_MAX];
-    char plink_command[W98_COMMAND_MAX], mstsc_command[W98_PATH_MAX * 4];
+    char teraterm_command[W98_COMMAND_MAX], mstsc_command[W98_PATH_MAX * 4];
     char quoted_rdp[W98_PATH_MAX * 2 + 4];
     STARTUPINFOA startup;
-    PROCESS_INFORMATION plink, mstsc;
+    PROCESS_INFORMATION teraterm, mstsc;
     WSADATA winsock;
     DWORD started, wait_result;
     HANDLE processes[2];
     const char *rdp_path;
     int result = 1;
     (void)instance; (void)previous; (void)command_line; (void)show;
-    memset(&plink, 0, sizeof(plink)); memset(&mstsc, 0, sizeof(mstsc));
+    memset(&teraterm, 0, sizeof(teraterm)); memset(&mstsc, 0, sizeof(mstsc));
     if (!beside_executable("win98rdp.ini", ini, sizeof(ini))) { show_error("Cannot locate win98rdp.ini beside the launcher."); return 1; }
     if (!config_load(ini, &config, error, sizeof(error))) { show_error(error); return 1; }
-    if (!file_exists(config.plink_path)) { show_error("Configured plink.exe was not found."); return 1; }
+    if (!file_exists(config.ttermpro_path)) { show_error("Configured TTERMPRO.EXE was not found."); return 1; }
     if (!file_exists(config.mstsc_path)) { show_error("Configured mstsc.exe was not found."); return 1; }
-    if (!file_exists(config.key_path)) { show_error("Configured PuTTY key file was not found."); return 1; }
-    if (!build_plink_command(&config, plink_command, sizeof(plink_command), error, sizeof(error))) { show_error(error); return 1; }
+    if (!file_exists(config.key_path)) { show_error("Configured TTSSH private-key file was not found."); return 1; }
+    if (config.teraterm_ini[0] != '\0' && !file_exists(config.teraterm_ini)) { show_error("Configured Tera Term setup file was not found."); return 1; }
+    if (!build_teraterm_command(&config, teraterm_command, sizeof(teraterm_command), error, sizeof(error))) { show_error(error); return 1; }
+    if (WSAStartup(MAKEWORD(1, 1), &winsock) != 0) { show_error("Winsock 1.1 initialization failed."); return 1; }
+    if (!port_available(config.local_port)) { show_error("Configured local port is already in use; Tera Term was not started."); WSACleanup(); return 1; }
     memset(&startup, 0, sizeof(startup)); startup.cb = sizeof(startup);
-    startup.dwFlags = STARTF_USESHOWWINDOW; startup.wShowWindow = SW_HIDE;
-    if (!CreateProcessA(config.plink_path, plink_command, NULL, NULL, FALSE,
-                        0, NULL, NULL, &startup, &plink)) {
-        show_error("Failed to start Plink. Check its path and configuration."); return 1;
+    startup.dwFlags = STARTF_USESHOWWINDOW; startup.wShowWindow = SW_SHOW;
+    if (!CreateProcessA(config.ttermpro_path, teraterm_command, NULL, NULL, FALSE,
+                        0, NULL, NULL, &startup, &teraterm)) {
+        show_error("Failed to start Tera Term. Check its path and configuration."); WSACleanup(); return 1;
     }
-    CloseHandle(plink.hThread);
-    if (WSAStartup(MAKEWORD(1, 1), &winsock) != 0) { show_error("Winsock 1.1 initialization failed."); goto cleanup; }
+    CloseHandle(teraterm.hThread);
     started = GetTickCount();
     for (;;) {
-        if (WaitForSingleObject(plink.hProcess, 0) != WAIT_TIMEOUT) { show_error("The SSH tunnel exited unexpectedly during startup."); WSACleanup(); goto cleanup; }
+        if (WaitForSingleObject(teraterm.hProcess, 0) != WAIT_TIMEOUT) { show_error("Tera Term exited unexpectedly during tunnel startup."); WSACleanup(); goto cleanup; }
         if (port_ready(config.local_port)) break;
         if (deadline_expired(started, GetTickCount(), config.tunnel_timeout_ms)) { show_error("Timed out waiting for the local SSH tunnel port."); WSACleanup(); goto cleanup; }
         Sleep(100);
@@ -121,16 +139,16 @@ int WINAPI WinMain(HINSTANCE instance, HINSTANCE previous, LPSTR command_line, i
     if (!CreateProcessA(config.mstsc_path, mstsc_command, NULL, NULL, FALSE, 0,
                         NULL, NULL, &startup, &mstsc)) { show_error("Failed to launch Microsoft RDP 5.2."); goto cleanup; }
     CloseHandle(mstsc.hThread);
-    processes[0] = mstsc.hProcess; processes[1] = plink.hProcess;
+    processes[0] = mstsc.hProcess; processes[1] = teraterm.hProcess;
     wait_result = WaitForMultipleObjects(2, processes, FALSE, INFINITE);
     if (wait_result == WAIT_OBJECT_0 + 1) {
-        show_error("The SSH tunnel exited unexpectedly while RDP was running.");
+        show_error("Tera Term exited unexpectedly while RDP was running.");
         if (WaitForSingleObject(mstsc.hProcess, 0) == WAIT_TIMEOUT) TerminateProcess(mstsc.hProcess, 1);
     } else if (wait_result != WAIT_OBJECT_0) show_error("Failed while waiting for the RDP client.");
     else result = 0;
     CloseHandle(mstsc.hProcess);
 cleanup:
-    stop_owned_process(plink.hProcess);
-    CloseHandle(plink.hProcess);
+    stop_owned_process(teraterm.hProcess);
+    CloseHandle(teraterm.hProcess);
     return result;
 }

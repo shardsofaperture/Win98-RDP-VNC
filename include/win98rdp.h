@@ -6,7 +6,6 @@
 #define W98_PATH_MAX 260
 #define W98_HOST_MAX 256
 #define W98_USER_MAX 128
-#define W98_SESSION_MAX 128
 #define W98_ERROR_MAX 256
 #define W98_COMMAND_MAX 2048
 
@@ -15,8 +14,8 @@ typedef struct Win98RdpConfig {
     unsigned short ssh_port;
     char ssh_user[W98_USER_MAX];
     char key_path[W98_PATH_MAX];
-    char putty_session[W98_SESSION_MAX];
-    char plink_path[W98_PATH_MAX];
+    char ttermpro_path[W98_PATH_MAX];
+    char teraterm_ini[W98_PATH_MAX];
     char mstsc_path[W98_PATH_MAX];
     unsigned short local_port;
     char remote_host[W98_HOST_MAX];
@@ -32,8 +31,8 @@ void config_defaults(Win98RdpConfig *config);
 int config_load(const char *path, Win98RdpConfig *config,
                 char *error, size_t error_size);
 int quote_windows_arg(const char *arg, char *output, size_t output_size);
-int build_plink_command(const Win98RdpConfig *config, char *output,
-                        size_t output_size, char *error, size_t error_size);
+int build_teraterm_command(const Win98RdpConfig *config, char *output,
+                           size_t output_size, char *error, size_t error_size);
 int deadline_expired(unsigned long start, unsigned long now,
                      unsigned long timeout);
 
