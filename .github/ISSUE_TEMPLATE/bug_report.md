@@ -28,7 +28,7 @@ Describe what happened and its impact.
 - Windows edition/version/build:
 - Hardware or VM:
 - Compiler/build configuration (if relevant):
-- Plink version and executable hash:
+- Tera Term and TTSSH versions and installation hash:
 - Microsoft RDP version and executable hash:
 - Paths contain spaces: yes/no
 
@@ -42,14 +42,14 @@ Paste the INI with credentials, private data, and sensitive hostnames removed.
 
 - Exact error text/exit behavior:
 - Time until tunnel, RDP, failure, or timeout:
-- Did the launcher's Plink process remain?
+- Did the launcher's Tera Term process remain?
 - Did its local listener remain?
-- Did an unrelated Plink process survive?
+- Did an unrelated Tera Term process survive?
 
 ## Evidence
 
 Attach redacted logs and screenshots. **Never attach passwords, private keys,
-tokens, or proprietary PuTTY/Microsoft binaries.**
+tokens, or proprietary Tera Term/Microsoft binaries.**
 
 ## Additional context
 

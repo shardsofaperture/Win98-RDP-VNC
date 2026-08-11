@@ -36,24 +36,30 @@ static int append_arg(char *command, size_t size, const char *arg)
     return 1;
 }
 
-int build_plink_command(const Win98RdpConfig *c, char *out, size_t size,
-                        char *error, size_t error_size)
+int build_teraterm_command(const Win98RdpConfig *c, char *out, size_t size,
+                           char *error, size_t error_size)
 {
-    char port[16];
-    char forward[W98_HOST_MAX + 32];
-    char destination[W98_HOST_MAX + W98_USER_MAX + 2];
+    char destination[W98_HOST_MAX + 8];
+    char user[W98_USER_MAX + 7];
+    char key[W98_PATH_MAX + 10];
+    char forward[W98_HOST_MAX + 64];
+    char setup[W98_PATH_MAX + 4];
     out[0] = '\0';
-    sprintf(port, "%u", (unsigned int)c->ssh_port);
-    sprintf(forward, "%u:%s:%u", (unsigned int)c->local_port,
+    sprintf(destination, "%s:%u", c->ssh_host, (unsigned int)c->ssh_port);
+    sprintf(user, "/user=%s", c->ssh_user);
+    sprintf(key, "/keyfile=%s", c->key_path);
+    sprintf(forward, "/ssh-L127.0.0.1:%u:%s:%u", (unsigned int)c->local_port,
             c->remote_host, (unsigned int)c->remote_port);
-    sprintf(destination, "%s@%s", c->ssh_user, c->ssh_host);
 #define ADD(value) if (!append_arg(out, size, value)) goto too_long
-    ADD(c->plink_path); ADD("-batch"); ADD("-N"); ADD("-P"); ADD(port);
-    if (c->putty_session[0] != '\0') { ADD("-load"); ADD(c->putty_session); }
-    ADD("-i"); ADD(c->key_path); ADD("-L"); ADD(forward); ADD(destination);
+    ADD(c->ttermpro_path); ADD(destination); ADD("/ssh"); ADD("/2");
+    ADD("/auth=publickey"); ADD(user); ADD(key); ADD(forward); ADD("/ssh-N");
+    ADD("/I"); ADD("/AUTOWINCLOSE=on");
+    if (c->teraterm_ini[0] != '\0') {
+        sprintf(setup, "/F=%s", c->teraterm_ini); ADD(setup);
+    }
 #undef ADD
     return 1;
 too_long:
-    if (error_size != 0) { strncpy(error, "Plink command line is too long", error_size - 1); error[error_size - 1] = '\0'; }
+    if (error_size != 0) { strncpy(error, "Tera Term command line is too long", error_size - 1); error[error_size - 1] = '\0'; }
     return 0;
 }

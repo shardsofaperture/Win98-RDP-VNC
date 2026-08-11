@@ -1,83 +1,47 @@
 # Runtime dependencies
 
-The project orchestrates existing programs; it does not replace or redistribute
-them. Obtain every dependency from its publisher or trusted original media and
-retain the applicable license notices and acquisition records.
+The project orchestrates externally supplied programs and does not redistribute
+them. Retain publisher license and acquisition records.
 
-## PuTTY and Plink
+## Tera Term 4 with TTSSH
 
-### PuTTY compatibility requirements
+The tested workflow uses `TTERMPRO.EXE` with its matching TTSSH plug-in. Supply
+a complete publisher-built 32-bit Tera Term installation that actually runs on
+the VAIO and interoperates with the SSH endpoint. Do not copy or bundle only
+`TTERMPRO.EXE`: its matching TTSSH files and other installation files are
+required. Begin with the [Tera Term project](https://teratermproject.github.io/)
+and retain the selected package's license, provenance, version, and hash.
 
-Use a publisher-built, 32-bit x86 release of PuTTY/Plink that actually runs on
-Windows 98 SE and supports the SSH server's enabled key exchange, host-key,
-cipher, and private-key formats. The required launcher filename is `plink.exe`.
-PuTTY's GUI (`putty.exe`) is useful for deliberately initializing the host-key
-cache, but the launcher starts only Plink.
+No release is endorsed until its exact **Tera Term and TTSSH versions** are
+recorded and exercised on the physical VAIO. Modern versions may not run on
+Windows 98 and historical versions may not satisfy a current SSH policy. Do not
+weaken a production SSH service; isolate the endpoint and document risk instead.
+Set `ttermpro_path` to the installed executable. `key_path` may name any
+TTSSH-supported private-key file; never store a key, password, or passphrase in
+this repository or `win98rdp.ini`.
 
-Current PuTTY releases might no longer support Windows 98, while old releases
-might not meet the SSH server's security policy. No version is endorsed until
-its exact build is recorded and exercised on the physical VAIO. Do not weaken a
-production SSH service merely to accommodate an obsolete client; isolate the
-test endpoint and document the risk decision instead.
+If `teraterm_ini` is nonempty, it must identify an existing setup file. Use that
+same complete installation, Windows user, and setup file to connect manually,
+verify the entire host-key fingerprint through a trusted channel, and initialize
+trust. Never use `/nosecuritywarning`. The selected setup file must not contain
+a forwarding rule conflicting with the launcher's explicit `/ssh-L` rule.
 
-### PuTTY acquisition and placement
+Official Tera Term 4 command references:
 
-1. Begin at the publisher's download page:
-   <https://www.chiark.greenend.org.uk/~sgtatham/putty/latest.html>.
-2. If the current x86 binary does not support Windows 98, use the publisher's
-   archive at <https://www.chiark.greenend.org.uk/~sgtatham/putty/releases/>
-   to obtain a historically appropriate release. Verify its published signature
-   or checksum where available and record the exact version and hash.
-3. Place `plink.exe` anywhere readable by the Windows user and set the absolute
-   `plink_path` in `win98rdp.ini`. A typical test location is
-   `C:\Program Files\PuTTY\plink.exe`.
-4. Place the separately generated `.ppk` key in a user-controlled location and
-   set `key_path`. Never place a private key in this repository or release.
-
-PuTTY is third-party software under its own MIT-style licence. Its source and
-binary distribution permissions do not make it part of this project's output.
-Consult the `LICENCE` supplied with the selected PuTTY release. This project
-must not bundle, mirror, modify, or redistribute `plink.exe` or `putty.exe`.
+* [Tera Term command line](https://teratermproject.github.io/manual/4/en/commandline/teraterm.html)
+* [TTSSH command line](https://teratermproject.github.io/manual/4/en/commandline/ttssh.html)
+* [SSH forwarding setup](https://teratermproject.github.io/manual/4/en/menu/setup-sshforward.html)
 
 ## Microsoft Remote Desktop Connection 5.2
 
-### RDP compatibility requirements
-
-The required client is Microsoft's 32-bit x86 Remote Desktop Connection 5.2
-client compatible with Windows 98. The launcher expects the executable filename
-`mstsc.exe` and passes it an `.rdp` file. Record the executable's full version
-from its properties and confirm that it starts independently on the VAIO before
-testing orchestration.
-
-Do not substitute a modern Remote Desktop package or copy `mstsc.exe` alone from
-another Windows installation: the client may require its matching installed
-files, and licensing/support terms can differ. Preserve the complete legitimate
-installer/media and its documentation.
-
-### RDP acquisition and placement
-
-Microsoft no longer guarantees availability of legacy downloads. Acquire the
-client only from Microsoft-provided legacy media/downloads or other legitimately
-licensed original media controlled by the test owner. Start with the Microsoft
-Download Center at <https://www.microsoft.com/en-us/download> and retain the
-download page, signature/hash, and licence evidence. Do not use an unofficial
-binary mirror when publisher provenance cannot be established.
-
-Install or extract the client only as its Microsoft instructions and licence
-permit. Set `mstsc_path` to the installed `mstsc.exe`; a representative path is
-`C:\Program Files\Remote Desktop\mstsc.exe`. The adjacent support files remain
-where the Microsoft package installs them. Place a supplied `.rdp` file anywhere
-readable and set `rdp_file`, or leave `rdp_file` empty so the launcher creates
-`win98rdp-generated.rdp` beside itself.
-
-Microsoft's client is proprietary software governed by its accompanying terms
-and the underlying Windows licence. This repository and its release artifacts
-must not contain `mstsc.exe`, its support binaries, or its installer.
+Supply the complete legitimately acquired Microsoft 32-bit x86 RDP 5.2 client
+and matching support files; do not copy `mstsc.exe` alone. Record its exact
+version and verify it independently before launcher testing. `mstsc_path` names
+the installed executable. A supplied `.rdp` file may be selected, or the
+launcher generates one targeting loopback.
 
 ## Release boundary
 
-An eventual release may contain this project's `win98rdp.exe`, example
-configuration, documentation, checksums, and licence files only. Users must
-supply authorized copies of Plink/PuTTY, Microsoft RDP 5.2, and their own SSH
-credentials. See [`../dist/README.txt`](../dist/README.txt) for the proposed
-folder layout; it is a layout description, not a binary bundle.
+Releases may contain this project's launcher, examples, documentation, license,
+and checksums only. Tera Term, TTSSH, Microsoft RDP 5.2, private keys,
+credentials, and third-party installers or support files are not included.

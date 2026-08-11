@@ -56,3 +56,13 @@ the launcher, or point it to a supplied file such as `examples\win98.rdp`.
 
 The portable core can be checked on a development host with `make test`. This
 does not build the Win32 launcher and does not constitute Windows 98 validation.
+
+## Runtime setup
+
+Install a complete compatible Tera Term distribution with its matching TTSSH
+plug-in; copying `TTERMPRO.EXE` alone is insufficient. Set `ttermpro_path`, and
+optionally set `teraterm_ini` to an existing setup file without a conflicting
+forwarding rule. Initialize host-key trust manually using that same installation,
+Windows user, and setup file after verifying the fingerprint. Never use
+`/nosecuritywarning`, and never store passwords or private-key passphrases in
+the configuration.

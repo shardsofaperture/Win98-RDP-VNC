@@ -45,7 +45,7 @@ void config_defaults(Win98RdpConfig *config)
 {
     memset(config, 0, sizeof(*config));
     config->ssh_port = 22;
-    strcpy(config->plink_path, "plink.exe");
+    strcpy(config->ttermpro_path, "ttermpro.exe");
     strcpy(config->mstsc_path, "mstsc.exe");
     config->local_port = 3390;
     config->remote_port = 3389;
@@ -65,8 +65,8 @@ static int assign_value(Win98RdpConfig *c, const char *key, const char *value,
     TEXT_KEY("ssh_host", ssh_host)
     TEXT_KEY("ssh_username", ssh_user)
     TEXT_KEY("key_path", key_path)
-    TEXT_KEY("putty_session", putty_session)
-    TEXT_KEY("plink_path", plink_path)
+    TEXT_KEY("ttermpro_path", ttermpro_path)
+    TEXT_KEY("teraterm_ini", teraterm_ini)
     TEXT_KEY("mstsc_path", mstsc_path)
     TEXT_KEY("remote_host", remote_host)
     TEXT_KEY("rdp_file", rdp_file)
